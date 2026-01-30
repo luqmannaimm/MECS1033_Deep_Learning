@@ -186,7 +186,7 @@ def build_model(img_size: int, dropout: float, lr_head: float) -> Tuple[tf.keras
 
     # Pretrained feature extractor for base model
     base_model = tf.keras.applications.MobileNetV2(
-        include_top=False,                              # Exclude final classification layer because we will add our own
+        include_top=False,                              # Exclude final classification layer because i add my own
         weights="imagenet",                             # Load weights pretrained from imagenet
         input_shape=(img_size, img_size, 3),            # Input shape for chest x-ray images
     )
@@ -310,7 +310,6 @@ def plot_confusion_matrix(y_true: np.ndarray, y_prob: np.ndarray, out_path: str,
     # Return confusion matrix values
     return {"tn": tn, "fp": fp, "fn": fn, "tp": tp}
 
-
 def compute_metrics(
     y_true: np.ndarray,
     y_prob: np.ndarray,
@@ -318,7 +317,7 @@ def compute_metrics(
 ) -> Dict[str, Any]:
     """Compute metrics"""
 
-    # Get flattened true labels and predicted probabilities
+    # Get labels and predicttions
     y_true_i = y_true.astype(np.int32).reshape(-1)
     y_prob_f = y_prob.astype(np.float32).reshape(-1)
 
@@ -485,7 +484,7 @@ def main() -> None:
             verbose=1,                                              # Verbose output
         ),
 
-        # Stop training early if AUC score doesn't improve after 3 epochs
+        # Stop training early if AUC score doesnt improve after 3 epochs
         tf.keras.callbacks.EarlyStopping(
             monitor="val_auc",                                      # Monitor AUC score
             mode="max",                                             # Maximize AUC score

@@ -360,7 +360,7 @@ def evaluate_model(model: tf.keras.Model, test_ds: tf.data.Dataset, out_dir: str
     thresh = 0.5
 
     # Run keras evaluation
-    results = model.evaluate(test_ds, verbose=1)
+    results = model.evaluate(test_ds, verbose=0)
 
     # Map metric names to their values
     metrics: Dict[str, Any] = dict(zip(model.metrics_names, [float(x) for x in results]))
@@ -507,7 +507,7 @@ def main() -> None:
         epochs=cfg.epochs_head,         # Number of epochs for head training from settings
         class_weight=class_weights,     # Computed class weights
         callbacks=callbacks,            # Training callbacks
-        verbose=1,                      # Verbose output
+        verbose=2,                      # One line per epoch
     )
 
     ###########################
@@ -533,7 +533,7 @@ def main() -> None:
         epochs=cfg.epochs_finetune,     # Number of epochs for fine tuning from settings
         class_weight=class_weights,     # Computed class weights
         callbacks=callbacks,            # Training callbacks
-        verbose=1,                      # Verbose output
+        verbose=2,                      # One line per epoch
     )
 
     ########################

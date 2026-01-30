@@ -4,16 +4,19 @@
 # Description   : Pneumonia detection from chest x-ray images using transfer learning
 # Author        : MEC255017 - luqmannaim@graduate.utm.my
 
-from __future__ import annotations
-
-import json
+# Import necessary libraries
 import os
+import json
 from dataclasses import dataclass
 from typing import Any, Dict, Tuple
 
+# Numpy library
 import numpy as np
+
+# TensorFlow library
 import tensorflow as tf
 
+# Matplotlib library for plotting
 import matplotlib.pyplot as plt
 
 @dataclass
@@ -26,8 +29,8 @@ class Settings:
     # Output directory
     out_dir: str = "outputs"
 
-    # Image + training settings
-    img_size: int = 224             # Image width/height. 224 is a good default (smaller is faster but less accurate, bigger is slower but more accurate)
+    # Image settings
+    img_size: int = 224             # 224 most common imagenet input (smaller is faster but less accurate, bigger is slower but more accurate)
     batch_size: int = 32            # Images per training step (smaller to save RAM, bigger to go faster but consumes more RAM)
     seed: int = 42                  # Randomness control. Keep it fixed at random number 42 for repeatable results
 

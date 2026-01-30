@@ -1,18 +1,16 @@
-# MECS1033_Deep_Learning
-MECS1033 Advanced Artificial Intelligence: Assignment 4 - Deep Learning
+# MECS1033 Assignment 4: Deep Learning
 
 This repository contains a training script, `pneumonia_detector.py`, that trains a pneumonia classifier from chest X-ray images using transfer learning (MobileNetV2).
 
 ## Prerequisites
 
 - Python 3.9+ (recommended)
-- A dataset folder with the structure shown below
 
 ## Setup (Windows / PowerShell)
 
-From the repository root:
+From the directory root:
 
-1) Create and activate a virtual environment (optional but recommended)
+1) Create and activate a virtual environment
 
 ```powershell
 python -m venv .venv
@@ -26,76 +24,41 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## Dataset layout
+## Download Dataset
 
-The script expects this directory structure:
+1) Download pneumonia dataset from `https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia`
 
+2) Extract and place dataset to `\chest_xray` in the root folder of this project.
+
+3) Structure of directory after extracting dataset should be like this:
 ```
-<DATA_DIR>/
-	train/
-		NORMAL/
-		PNEUMONIA/
-	val/
-		NORMAL/
-		PNEUMONIA/
-	test/
-		NORMAL/
-		PNEUMONIA/
+chest_xray
+	L test
+		L NORMAL
+	 	L PNEUMONIA
+	L train
+		L NORMAL
+		L PNEUMONIA
+	L val
+		L NORMAL
+		L PNEUMONIA
+
+pneumonia_detector.py
 ```
-
-Images should be `.png`, `.jpg`, or `.jpeg`.
-
-## Download dataset (KaggleHub)
-
-This project works well with the Kaggle dataset: `paultimothymooney/chest-xray-pneumonia`.
-
-1) Create a Kaggle API token
-
-- Go to Kaggle → Account → “Create New Token” (downloads `kaggle.json`).
-- Place it at:
-	- Windows: `%USERPROFILE%\.kaggle\kaggle.json`
-
-2) Download with KaggleHub
-
-```powershell
-python -c "import kagglehub; p=kagglehub.dataset_download('paultimothymooney/chest-xray-pneumonia'); print(p)"
-```
-
-KaggleHub will print a local cache path. Inside that folder, the dataset typically contains a `chest_xray/` directory with `train/`, `val/`, and `test/`.
-
-When running training, set `--data_dir` to that `chest_xray` folder (not the parent cache folder).
 
 ## Run training
 
-Basic run (writes outputs to `outputs/`):
-
 ```powershell
-python pneumonia_detector.py --data_dir .\data
+python .\pneumonia_detector.py
 ```
-
-Custom output folder and training schedule:
-
-```powershell
-python pneumonia_detector.py --data_dir .\data --out_dir .\outputs --epochs_head 5 --epochs_finetune 5
-```
-
-### Common arguments
-
-- `--data_dir` (required): folder containing `train/`, `val/`, `test/`
-- `--out_dir`: where models/plots/metrics are saved (default: `outputs`)
-- `--img_size`: input image size (default: 224)
-- `--batch_size`: batch size (default: 32)
-- `--epochs_head`: epochs with base frozen (default: 5)
-- `--epochs_finetune`: fine-tuning epochs (default: 5)
-- `--finetune_layers`: unfreeze last N layers (default: 30)
-- `--seed`: random seed (default: 42)
 
 ## Outputs
 
-After training, the script saves (in `--out_dir`):
+After training, the script saves the following files in the `\outputs` directory:
 
-- `best_model.keras` (best by validation AUC)
-- `final_model.keras` (final trained model)
-- `training_curves_loss.png` and `training_curves_acc.png`
+- `best_model.keras`
+- `final_model.keras`
+- `training_curves_loss.png`
+- `training_curves_acc.png`
 - `confusion_matrix.png`
 - `test_metrics.json`

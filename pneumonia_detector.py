@@ -1,7 +1,7 @@
 # Subject       : MECS1033 Advanced Artificial Intelligence
 # Task          : Assignment 4 - Deep Learning
 # Script name   : pneumonia_detector.py
-# Description   : Pneumonia detection from chest x-ray images using transfer learning
+# Description   : Pneumonia detection from chest x-ray images using CNN transfer learning
 # Author        : MEC255017 - luqmannaim@graduate.utm.my
 
 # Import necessary libraries
@@ -65,13 +65,9 @@ def set_seeds(seed: int) -> None:
         # Pass if determinism not supported
         pass
 
-def load_datasets(
-    data_dir: str,
-    img_size: int,
-    batch_size: int,
-    seed: int,
+def split_datasets(data_dir: str, img_size: int, batch_size: int, seed: int,
 ) -> Tuple[tf.data.Dataset, tf.data.Dataset, tf.data.Dataset, Dict[str, int]]:
-    """Load datasets to tensorlow"""
+    """Split datasets into train, validation, and test"""
 
     # Create paths to dataset
     train_dir = os.path.join(data_dir, "train")
@@ -114,13 +110,13 @@ def load_datasets(
     # Allow tensorflow to choose good tuning parameters based on hardware
     autotune = tf.data.AUTOTUNE
 
-    # Preprocess and tune training set
+    # Preprocess and autotune training set
     train_ds = train_ds.map(prep, num_parallel_calls=autotune).prefetch(autotune)
 
-    # Preprocess and tune validation set
+    # Preprocess and autotune validation set
     val_ds = val_ds.map(prep, num_parallel_calls=autotune).prefetch(autotune)
 
-    # Preprocess and tune test set
+    # Preprocess and autotune test set
     test_ds = test_ds.map(prep, num_parallel_calls=autotune).prefetch(autotune)
 
     # Return datasets and class mapping
@@ -162,7 +158,7 @@ def compute_class_weights(train_dir: str, class_to_index: Dict[str, int]) -> Dic
         # Compute weight with formula
         else: class_weights[class_index] = total_images / (num_classes * count)
 
-    # Return wieghts
+    # Return weights
     return class_weights
 
 
@@ -171,13 +167,19 @@ def compile_model(model: tf.keras.Model, learning_rate: float) -> None:
 
     # Compile model with given learning rate
     model.compile(
-        optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate),    # Use adam optimizer for better results
-        loss=tf.keras.losses.BinaryCrossentropy(),                          # Binary crossentropy for binary classification problems
+
+        # Use adam optimizer for better results
+        optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate),
+
+        # Binary crossentropy for binary classification problems
+        loss=tf.keras.losses.BinaryCrossentropy(),            
+        
+        # Metrics to monitor
         metrics=[
-            tf.keras.metrics.BinaryAccuracy(name="accuracy"),               # Accuracy metric
-            tf.keras.metrics.Precision(name="precision"),                   # Precision metric
-            tf.keras.metrics.Recall(name="recall"),                         # Recall metric
-            tf.keras.metrics.AUC(name="auc"),                               # Area Under Curve (AUC) metric
+            tf.keras.metrics.BinaryAccuracy(name="accuracy"), # Accuracy metric
+            tf.keras.metrics.Precision(name="precision"),     # Precision metric
+            tf.keras.metrics.Recall(name="recall"),           # Recall metric
+            tf.keras.metrics.AUC(name="auc"),                 # Area under curve metric
         ],
     )
 
@@ -191,13 +193,13 @@ def build_model(img_size: int, dropout: float, lr_head: float) -> Tuple[tf.keras
         input_shape=(img_size, img_size, 3),            # Input shape for chest x-ray images
     )
 
-    # Do not train the base model initially
+    # Do not train the base model
     base_model.trainable = False
 
     # Build new classification head
     inputs = tf.keras.Input(shape=(img_size, img_size, 3))
 
-    # Pass inputs through base model
+    # Pass inputs through base model without training
     x = base_model(inputs, training=False)
 
     # Convert image features into a list using global average pooling
@@ -235,7 +237,10 @@ def prepare_finetune(base_model: tf.keras.Model, finetune_layers: int) -> None:
         if isinstance(layer, tf.keras.layers.BatchNormalization):
             layer.trainable = False
 
-def plot_training_curves(history_a: tf.keras.callbacks.History, history_b: tf.keras.callbacks.History, out_dir: str) -> Tuple[str, str]:
+def plot_training_curves(
+        history_a: tf.keras.callbacks.History,
+        history_b: tf.keras.callbacks.History,
+        out_dir: str) -> Tuple[str, str]:
     """Save metric plots"""
 
     # Combine the two training histories into one timeline
@@ -432,9 +437,9 @@ def main() -> None:
     # Print step title
     step("STEP 2: TRAIN, VALIDATION, TEST SPLIT")
 
-    # Build tensorlflow objects from dataset
-    print("Loading datasets...")
-    train_ds, val_ds, test_ds, class_to_index = load_datasets(
+    # Split datasets in tensorlflow 
+    print("Splitting datasets...")
+    train_ds, val_ds, test_ds, class_to_index = split_datasets(
         data_dir=data_dir,
         img_size=cfg.img_size,
         batch_size=cfg.batch_size,
